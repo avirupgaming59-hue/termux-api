@@ -1,5 +1,6 @@
 package com.termux.api.activities;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -12,6 +13,7 @@ import com.termux.shared.logger.Logger;
 import com.termux.shared.termux.TermuxConstants;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class TermuxApiPermissionActivity extends Activity {
 
@@ -28,8 +30,14 @@ public class TermuxApiPermissionActivity extends Activity {
      * @return if all permissions were already granted
      */
     public static boolean checkAndRequestPermissions(Context context, Intent intent, String... permissions) {
+        final ArrayList<String> requestedPermissions = new ArrayList<>(Arrays.asList(permissions));
+        if (requestedPermissions.contains(Manifest.permission.ACCESS_FINE_LOCATION)
+                && !requestedPermissions.contains(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            requestedPermissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        }
+
         final ArrayList<String> permissionsToRequest = new ArrayList<>();
-        for (String permission : permissions) {
+        for (String permission : requestedPermissions) {
             if (!PermissionUtils.checkPermission(context, permission)) {
                 permissionsToRequest.add(permission);
             }
