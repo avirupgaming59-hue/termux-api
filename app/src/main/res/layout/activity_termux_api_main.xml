@@ -68,6 +68,16 @@
                 app:strokeColor="?android:textColorPrimary"
                 app:strokeWidth="2dp"/>
 
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:id="@+id/button_open_app_permission_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:gravity="center"
+                android:text="@string/action_open_app_permission_settings"
+                android:textSize="12sp"/>
+
             <View style="@style/ViewDivider"/>
 
             <com.google.android.material.textview.MaterialTextView
