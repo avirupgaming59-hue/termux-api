@@ -45,6 +45,7 @@
     <string name="msg_location_permission_not_granted">Termux:API needs precise location access for location and Wi-Fi scan commands. Tap Grant Location Permission and select Allow only while using the app. On newer Android versions, choose Precise location.</string>
     <string name="msg_location_permission_granted">Precise location permission is granted. Location and supported Wi-Fi scan commands can now access location data while Termux:API is in use.</string>
     <string name="action_grant_location_permission">Grant Location Permission</string>
+    <string name="action_open_app_permission_settings">Open Android App Permissions</string>
     <string name="action_disable_battery_optimizations">Disable Battery Optimizations</string>
 
     <string name="msg_display_over_other_apps_permission_not_granted_warning">The display over other
