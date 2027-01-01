@@ -1,7 +1,9 @@
 package com.termux.api.apis;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.location.LocationManager;
 import android.net.wifi.ScanResult;
@@ -29,7 +31,22 @@ public class WifiAPI {
             @Override
             public void writeJson(JsonWriter out) throws Exception {
                 WifiManager manager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                WifiInfo info = manager.getConnectionInfo();
+                if (manager == null) {
+                    out.beginObject().name("API_ERROR").value("Wi-Fi service is unavailable").endObject();
+                    return;
+                }
+
+                WifiInfo info;
+                try {
+                    info = manager.getConnectionInfo();
+                } catch (SecurityException error) {
+                    Logger.logError(LOG_TAG, "Permission denied while reading Wi-Fi connection info: " + error.getMessage());
+                    out.beginObject().name("API_ERROR")
+                            .value("Location permission is required to read Wi-Fi connection info")
+                            .endObject();
+                    return;
+                }
+
                 out.beginObject();
                 if (info == null) {
                     out.name("API_ERROR").value("No current connection");
@@ -42,9 +59,10 @@ public class WifiAPI {
                     out.name("mac_address").value(info.getMacAddress());
                     out.name("network_id").value(info.getNetworkId());
                     out.name("rssi").value(info.getRssi());
-                    out.name("ssid").value(info.getSSID().replaceAll("\"", ""));
+                    String ssid = info.getSSID();
+                    out.name("ssid").value(ssid == null ? "" : ssid.replace("\"", ""));
                     out.name("ssid_hidden").value(info.getHiddenSSID());
-                    out.name("supplicant_state").value(info.getSupplicantState().toString());
+                    out.name("supplicant_state").value(info.getSupplicantState() == null ? "" : info.getSupplicantState().toString());
                 }
                 out.endObject();
             }
@@ -63,7 +81,24 @@ public class WifiAPI {
             @Override
             public void writeJson(JsonWriter out) throws Exception {
                 WifiManager manager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                List<ScanResult> scans = manager.getScanResults();
+                if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    out.beginObject().name("API_ERROR")
+                            .value("Location permission is not granted")
+                            .endObject();
+                    return;
+                }
+
+                List<ScanResult> scans;
+                try {
+                    scans = manager.getScanResults();
+                } catch (SecurityException e) {
+                    Logger.logError(LOG_TAG, "Permission denied while reading Wi-Fi scan results: " + e.getMessage());
+                    out.beginObject().name("API_ERROR")
+                            .value("Permission denied while reading Wi-Fi scan results")
+                            .endObject();
+                    return;
+                }
                 if (scans == null) {
                     out.beginObject().name("API_ERROR").value("Failed getting scan results").endObject();
                 } else if (scans.isEmpty() && !isLocationEnabled(context)) {

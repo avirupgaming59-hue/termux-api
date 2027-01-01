@@ -1,6 +1,10 @@
 package com.termux.api.activities;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.provider.Settings;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -28,9 +32,14 @@ public class TermuxAPIMainActivity extends AppCompatActivity {
 
     private TextView mBatteryOptimizationNotDisabledWarning;
     private TextView mDisplayOverOtherAppsPermissionNotGrantedWarning;
+    private TextView mLocationPermissionStatus;
 
     private Button mDisableBatteryOptimization;
     private Button mGrantDisplayOverOtherAppsPermission;
+    private Button mGrantLocationPermission;
+    private Button mOpenAppPermissionSettings;
+
+    private static final int REQUEST_LOCATION_PERMISSIONS = 3001;
 
     public static final String LOG_TAG = "TermuxAPIMainActivity";
 
@@ -60,6 +69,12 @@ public class TermuxAPIMainActivity extends AppCompatActivity {
         mDisplayOverOtherAppsPermissionNotGrantedWarning = findViewById(R.id.textview_display_over_other_apps_not_granted_warning);
         mGrantDisplayOverOtherAppsPermission = findViewById(R.id.button_grant_display_over_other_apps_permission);
         mGrantDisplayOverOtherAppsPermission.setOnClickListener(v -> requestDisplayOverOtherAppsPermission());
+
+        mLocationPermissionStatus = findViewById(R.id.textview_location_permission_status);
+        mGrantLocationPermission = findViewById(R.id.button_grant_location_permission);
+        mGrantLocationPermission.setOnClickListener(v -> requestLocationPermissions());
+        mOpenAppPermissionSettings = findViewById(R.id.button_open_app_permission_settings);
+        mOpenAppPermissionSettings.setOnClickListener(v -> openAppPermissionSettings());
     }
 
     @Override
@@ -73,6 +88,7 @@ public class TermuxAPIMainActivity extends AppCompatActivity {
 
         checkIfBatteryOptimizationNotDisabled();
         checkIfDisplayOverOtherAppsPermissionNotGranted();
+        updateLocationPermissionStatus();
         setChangeLauncherActivityStateViews();
     }
 
@@ -184,6 +200,49 @@ public class TermuxAPIMainActivity extends AppCompatActivity {
     }
 
 
+
+    private void updateLocationPermissionStatus() {
+        if (mLocationPermissionStatus == null || mGrantLocationPermission == null) return;
+
+        boolean preciseLocationGranted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+        if (preciseLocationGranted) {
+            mLocationPermissionStatus.setText(R.string.msg_location_permission_granted);
+            mGrantLocationPermission.setText(R.string.action_already_granted);
+            mGrantLocationPermission.setEnabled(false);
+        } else {
+            mLocationPermissionStatus.setText(R.string.msg_location_permission_not_granted);
+            mGrantLocationPermission.setText(R.string.action_grant_location_permission);
+            mGrantLocationPermission.setEnabled(true);
+        }
+    }
+
+    private void openAppPermissionSettings() {
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName()));
+        startActivity(intent);
+    }
+
+    private void requestLocationPermissions() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            updateLocationPermissionStatus();
+            return;
+        }
+
+        // Android requires coarse and fine location to be requested together on newer releases.
+        requestPermissions(new String[] {
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION
+        }, REQUEST_LOCATION_PERMISSIONS);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION_PERMISSIONS) {
+            updateLocationPermissionStatus();
+        }
+    }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {

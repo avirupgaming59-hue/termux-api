@@ -1,10 +1,12 @@
 package com.termux.api.apis;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -75,7 +77,16 @@ public class NotificationAPI {
                     manager.createNotificationChannel(channel);
                 }
 
-                manager.notify(notificationId, 0, notification.build());
+                if (Build.VERSION.SDK_INT < 33 ||
+                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                    try {
+                        manager.notify(notificationId, 0, notification.build());
+                    } catch (SecurityException error) {
+                        Logger.logError(LOG_TAG, "Notification permission was revoked before posting: " + error.getMessage());
+                    }
+                } else {
+                    Logger.logError(LOG_TAG, "Cannot show notification: POST_NOTIFICATIONS permission is not granted.");
+                }
             }
         });
     }
@@ -407,7 +418,16 @@ public class NotificationAPI {
         if (ongoing) {
             // Re-issue the new notification to clear the spinner
             repliedNotification = buildNotification(context, intent).first.build();
-            notificationManager.notify(notificationId, 0, repliedNotification);
+            if (Build.VERSION.SDK_INT < 33 ||
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                try {
+                    notificationManager.notify(notificationId, 0, repliedNotification);
+                } catch (SecurityException error) {
+                    Logger.logError(LOG_TAG, "Notification permission was revoked before updating: " + error.getMessage());
+                }
+            } else {
+                Logger.logError(LOG_TAG, "Cannot update notification: POST_NOTIFICATIONS permission is not granted.");
+            }
         } else {
             // Cancel the notification
             notificationManager.cancel(notificationId, 0);
