@@ -42,6 +42,9 @@
         \n\nAlso check https://dontkillmyapp.com for info on vendor specific app killers.
         Depending on vendor you may need to do things like enable AutoStart, disable DuraSpeed,
         enable `Display pop-up windows while running in the background` for the app.</string>
+    <string name="msg_location_permission_not_granted">Termux:API needs precise location access for location and Wi-Fi scan commands. Tap Grant Location Permission and choose Precise location, then allow access while the app is in use.</string>
+    <string name="msg_location_permission_granted">Precise location permission is granted. Location and supported Wi-Fi scan commands can now access location data while Termux:API is in use.</string>
+    <string name="action_grant_location_permission">Grant Location Permission</string>
     <string name="action_disable_battery_optimizations">Disable Battery Optimizations</string>
 
     <string name="msg_display_over_other_apps_permission_not_granted_warning">The display over other
