@@ -1,7 +1,9 @@
 package com.termux.api.apis;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.location.LocationManager;
 import android.net.wifi.ScanResult;
@@ -63,7 +65,24 @@ public class WifiAPI {
             @Override
             public void writeJson(JsonWriter out) throws Exception {
                 WifiManager manager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                List<ScanResult> scans = manager.getScanResults();
+                if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    out.beginObject().name("API_ERROR")
+                            .value("Location permission is not granted")
+                            .endObject();
+                    return;
+                }
+
+                List<ScanResult> scans;
+                try {
+                    scans = manager.getScanResults();
+                } catch (SecurityException e) {
+                    Logger.logWarn(LOG_TAG, "Permission denied while reading Wi-Fi scan results", e);
+                    out.beginObject().name("API_ERROR")
+                            .value("Permission denied while reading Wi-Fi scan results")
+                            .endObject();
+                    return;
+                }
                 if (scans == null) {
                     out.beginObject().name("API_ERROR").value("Failed getting scan results").endObject();
                 } else if (scans.isEmpty() && !isLocationEnabled(context)) {
