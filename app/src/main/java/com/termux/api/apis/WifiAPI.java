@@ -77,7 +77,7 @@ public class WifiAPI {
                 try {
                     scans = manager.getScanResults();
                 } catch (SecurityException e) {
-                    Logger.logWarn(LOG_TAG, "Permission denied while reading Wi-Fi scan results", e);
+                    Logger.logError(LOG_TAG, "Permission denied while reading Wi-Fi scan results: " + e.getMessage());
                     out.beginObject().name("API_ERROR")
                             .value("Permission denied while reading Wi-Fi scan results")
                             .endObject();
