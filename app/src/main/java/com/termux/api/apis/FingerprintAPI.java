@@ -2,6 +2,7 @@ package com.termux.api.apis;
 
 import android.content.Context;
 import android.content.Intent;
+import android.hardware.fingerprint.FingerprintManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -10,7 +11,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.biometric.BiometricPrompt;
-import androidx.core.hardware.fingerprint.FingerprintManagerCompat;
 import androidx.fragment.app.FragmentActivity;
 
 import com.termux.api.util.ResultReturner;
@@ -72,9 +72,9 @@ public class FingerprintAPI {
 
         resetFingerprintResult();
 
-        FingerprintManagerCompat fingerprintManagerCompat = FingerprintManagerCompat.from(context);
+        FingerprintManager fingerprintManager = (FingerprintManager) context.getSystemService(Context.FINGERPRINT_SERVICE);
         // make sure we have a valid fingerprint sensor before attempting to launch Fingerprint activity
-        if (validateFingerprintSensor(context, fingerprintManagerCompat)) {
+        if (validateFingerprintSensor(context, fingerprintManager)) {
             Intent fingerprintIntent = new Intent(context, FingerprintActivity.class);
             fingerprintIntent.putExtras(intent.getExtras());
             fingerprintIntent.setFlags(FLAG_ACTIVITY_NEW_TASK);
@@ -115,16 +115,16 @@ public class FingerprintAPI {
     /**
      * Ensure that we have a fingerprint sensor and that the user has already enrolled fingerprints
      */
-    protected static boolean validateFingerprintSensor(Context context, FingerprintManagerCompat fingerprintManagerCompat) {
+    protected static boolean validateFingerprintSensor(Context context, FingerprintManager fingerprintManager) {
         boolean result = true;
 
-        if (!fingerprintManagerCompat.isHardwareDetected()) {
+        if (fingerprintManager == null || !fingerprintManager.isHardwareDetected()) {
             Toast.makeText(context, "No fingerprint scanner found!", Toast.LENGTH_SHORT).show();
             appendFingerprintError(ERROR_NO_HARDWARE);
             result = false;
         }
 
-        if (!fingerprintManagerCompat.hasEnrolledFingerprints()) {
+        if (fingerprintManager != null && !fingerprintManager.hasEnrolledFingerprints()) {
             Toast.makeText(context, "No fingerprints enrolled", Toast.LENGTH_SHORT).show();
             appendFingerprintError(ERROR_NO_ENROLLED_FINGERPRINTS);
             result = false;
