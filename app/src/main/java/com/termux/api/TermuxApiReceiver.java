@@ -263,7 +263,9 @@ public class TermuxApiReceiver extends BroadcastReceiver {
                 WallpaperAPI.onReceive(context, intent);
                 break;
             case "WifiConnectionInfo":
-                WifiAPI.onReceiveWifiConnectionInfo(this, context, intent);
+                if (TermuxApiPermissionActivity.checkAndRequestPermissions(context, intent, Manifest.permission.ACCESS_FINE_LOCATION)) {
+                    WifiAPI.onReceiveWifiConnectionInfo(this, context, intent);
+                }
                 break;
             case "WifiScanInfo":
                 if (TermuxApiPermissionActivity.checkAndRequestPermissions(context, intent, Manifest.permission.ACCESS_FINE_LOCATION)) {
