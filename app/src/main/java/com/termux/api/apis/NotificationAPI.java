@@ -82,7 +82,7 @@ public class NotificationAPI {
                     try {
                         manager.notify(notificationId, 0, notification.build());
                     } catch (SecurityException error) {
-                        Logger.logError(LOG_TAG, "Notification permission was revoked before posting.", error);
+                        Logger.logError(LOG_TAG, "Notification permission was revoked before posting: " + error.getMessage());
                     }
                 } else {
                     Logger.logError(LOG_TAG, "Cannot show notification: POST_NOTIFICATIONS permission is not granted.");
@@ -423,7 +423,7 @@ public class NotificationAPI {
                 try {
                     notificationManager.notify(notificationId, 0, repliedNotification);
                 } catch (SecurityException error) {
-                    Logger.logError(LOG_TAG, "Notification permission was revoked before updating.", error);
+                    Logger.logError(LOG_TAG, "Notification permission was revoked before updating: " + error.getMessage());
                 }
             } else {
                 Logger.logError(LOG_TAG, "Cannot update notification: POST_NOTIFICATIONS permission is not granted.");
