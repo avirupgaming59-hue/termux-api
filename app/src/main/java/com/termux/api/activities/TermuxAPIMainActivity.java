@@ -3,6 +3,8 @@ package com.termux.api.activities;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.provider.Settings;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -35,6 +37,7 @@ public class TermuxAPIMainActivity extends AppCompatActivity {
     private Button mDisableBatteryOptimization;
     private Button mGrantDisplayOverOtherAppsPermission;
     private Button mGrantLocationPermission;
+    private Button mOpenAppPermissionSettings;
 
     private static final int REQUEST_LOCATION_PERMISSIONS = 3001;
 
@@ -70,6 +73,8 @@ public class TermuxAPIMainActivity extends AppCompatActivity {
         mLocationPermissionStatus = findViewById(R.id.textview_location_permission_status);
         mGrantLocationPermission = findViewById(R.id.button_grant_location_permission);
         mGrantLocationPermission.setOnClickListener(v -> requestLocationPermissions());
+        mOpenAppPermissionSettings = findViewById(R.id.button_open_app_permission_settings);
+        mOpenAppPermissionSettings.setOnClickListener(v -> openAppPermissionSettings());
     }
 
     @Override
@@ -210,6 +215,12 @@ public class TermuxAPIMainActivity extends AppCompatActivity {
             mGrantLocationPermission.setText(R.string.action_grant_location_permission);
             mGrantLocationPermission.setEnabled(true);
         }
+    }
+
+    private void openAppPermissionSettings() {
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName()));
+        startActivity(intent);
     }
 
     private void requestLocationPermissions() {
